@@ -12,6 +12,9 @@ export async function cargarResultados(env, solicitar = fetch) {
       headers: { 'X-Master-Key': env.JSONBIN_MASTER_KEY },
       signal: AbortSignal.timeout(20000),
     });
+    if (respuesta.status === 401 || respuesta.status === 403) {
+      throw new Error('JSONBin rechazó la Master Key o el ID de colección (' + respuesta.status + '). Revisa la configuración del Worker.');
+    }
     if (!respuesta.ok) throw new Error('JSONBin respondió con el estado ' + respuesta.status + '.');
     return respuesta.json();
   }
@@ -48,6 +51,13 @@ export async function cargarResultados(env, solicitar = fetch) {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
+    if (pathname === '/resultados' || pathname === '/resultados/') {
+      const inicio = new URL('/', request.url);
+      const pagina = await env.ASSETS.fetch(new Request(inicio, request));
+      const encabezados = new Headers(pagina.headers);
+      encabezados.set('X-Robots-Tag', 'noindex');
+      return new Response(pagina.body, { status: pagina.status, headers: encabezados });
+    }
     if (pathname !== '/api/resultados') return env.ASSETS.fetch(request);
     if (request.method !== 'GET') return new Response(null, { status: 405 });
     try {

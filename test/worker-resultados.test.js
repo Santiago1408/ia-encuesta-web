@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cargarResultados } from '../worker/index.js';
+import worker, { cargarResultados } from '../worker/index.js';
 import { instrumento } from '../src/instrumento.js';
 
 test('el Worker consulta JSONBin y calcula los puntajes sin enviar la clave al informe', async () => {
@@ -28,4 +28,25 @@ test('el Worker consulta JSONBin y calcula los puntajes sin enviar la clave al i
   assert.equal(informe.respuestasFormulario[0].puntos.length, 8);
   assert.equal(informe.respuestasFormulario[0].semestre, instrumento.semesters[0]);
   assert.ok(!JSON.stringify(informe).includes(env.JSONBIN_MASTER_KEY));
+});
+
+test('la ruta de resultados sirve la aplicación sin redirigir a encuesta', async () => {
+  let ruta = '';
+  const env = { ASSETS: { fetch: async request => {
+    ruta = new URL(request.url).pathname;
+    return new Response('<html>Encuesta</html>', { headers: { 'Content-Type': 'text/html' } });
+  } } };
+  const respuesta = await worker.fetch(new Request('https://ejemplo.test/resultados'), env);
+  assert.equal(ruta, '/');
+  assert.equal(respuesta.status, 200);
+  assert.equal(respuesta.headers.get('X-Robots-Tag'), 'noindex');
+  assert.equal(await respuesta.text(), '<html>Encuesta</html>');
+});
+
+test('el fallo de credenciales muestra el problema sin publicar la clave', async () => {
+  const env = { JSONBIN_MASTER_KEY: 'clave-de-prueba', JSONBIN_COLLECTION_ID: 'a'.repeat(24) };
+  await assert.rejects(
+    cargarResultados(env, async () => ({ status: 401, ok: false })),
+    error => error.message.includes('(401)') && !error.message.includes(env.JSONBIN_MASTER_KEY),
+  );
 });
