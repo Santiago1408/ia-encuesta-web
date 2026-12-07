@@ -83,18 +83,11 @@ function App() {
   }
 
   return <>
-    <a className="saltar" href="#contenido">Ir al contenido</a>
-    <header className="barra-superior"><div className="interior">
-      <strong>Estudio sobre IA · UMSS</strong>
-      <nav aria-label="Navegación principal">
-        <a href="/encuesta" aria-current={!esResultados ? 'page' : undefined} onClick={e => seguirEnlace(e, '/encuesta')}>Encuesta</a>
-      </nav>
-    </div></header>
     <main id="contenido" className="interior principal">
       <header className="portada">
         <p className="etiqueta">Trabajo de campo · UMSS</p>
         <h1>{esResultados ? 'Resultados de la encuesta' : instrumento.title}</h1>
-        <p>{esResultados ? 'Razonamiento autónomo y hábitos de uso de IA' : 'Encuesta anónima · 8 a 12 minutos'}</p>
+        <p>{esResultados ? 'Razonamiento autónomo y hábitos de uso de IA' : 'Encuesta anónima · 5 a 10 minutos'}</p>
       </header>
       {esResultados ? <PanelResultados /> : <Encuesta guardando={guardando} guardar={guardar} />}
     </main>
