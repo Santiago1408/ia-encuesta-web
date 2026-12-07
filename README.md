@@ -1,6 +1,6 @@
 # Encuesta sobre IA y razonamiento · UMSS
 
-La encuesta está en `/encuesta`. El panel `/resultados` abre con los envíos reales y el selector **Origen** permite consultar los 34 casos simulados del escenario A. El Worker sirve ambos conjuntos en campos distintos del JSON. El formulario guarda cada envío en un bin privado de JSONBin y el Worker calcula sus puntajes al abrir o actualizar el panel.
+La encuesta está en `/encuesta`. El panel `/resultados` muestra juntos los envíos del formulario y los 34 casos simulados del escenario A. El Worker devuelve una sola lista `respuestas` en `/api/resultados` e identifica el origen de cada fila. **Descargar JSON** guarda la lista completa en un archivo, aunque se haya filtrado la pantalla por carrera. Cada envío se guarda en un bin privado de JSONBin y el Worker calcula su puntaje al abrir o actualizar el panel.
 
 ## Configuración en Cloudflare
 

@@ -1,6 +1,6 @@
 import { construirRespuesta, preguntas } from '../src/encuesta.js';
 import { clave } from '../scripts/clave.js';
-import { default as datosSimulados } from '../datos/respuestas-simuladas.json' with { type: 'json' };
+import datosSimulados from '../datos/respuestas-simuladas.json' with { type: 'json' };
 
 const idValido = /^[a-f0-9]{24}$/i;
 
@@ -39,6 +39,7 @@ export async function cargarResultados(env, solicitar = fetch) {
         registros.set(record.idEnvio, {
           marcaTemporal, ...respuestas, puntos,
           totalSobre8: puntos.reduce((total, punto) => total + punto, 0),
+          origen: 'formulario',
         });
       } catch { /* Ignorar registros incompletos o ajenos al formulario. */ }
     }
@@ -46,11 +47,12 @@ export async function cargarResultados(env, solicitar = fetch) {
     if (cursor && cursores.has(cursor)) throw new Error('JSONBin repitió una página.');
     cursores.add(cursor);
   } while (cursor);
-  return {
-    version: 1,
-    respuestasSimuladas: datosSimulados.respuestasSimuladas,
-    respuestasFormulario: [...registros.values()],
-  };
+  const respuestas = [
+    ...registros.values(),
+    ...datosSimulados.respuestasSimuladas.map(respuesta => ({ ...respuesta, origen: 'simulacion' })),
+  ];
+  respuestas.sort((a, b) => Date.parse(b.marcaTemporal) - Date.parse(a.marcaTemporal));
+  return { version: 2, respuestas };
 }
 
 export default {

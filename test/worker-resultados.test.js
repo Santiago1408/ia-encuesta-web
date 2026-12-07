@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { cargarResultados } from '../worker/index.js';
 import { instrumento } from '../src/instrumento.js';
+import { analizar } from '../src/analisis.js';
 
 test('el Worker consulta JSONBin y calcula los puntajes sin enviar la clave al informe', async () => {
   const id = 'a'.repeat(24);
@@ -24,10 +25,14 @@ test('el Worker consulta JSONBin y calcula los puntajes sin enviar la clave al i
   };
   const informe = await cargarResultados(env, solicitar);
   assert.equal(llamadas.length, 2);
-  assert.equal(informe.respuestasSimuladas.length, 34);
-  assert.equal(informe.respuestasFormulario.length, 1);
-  assert.equal(informe.respuestasFormulario[0].puntos.length, 8);
-  assert.equal(informe.respuestasFormulario[0].semestre, instrumento.semesters[0]);
+  assert.deepEqual(Object.keys(informe).sort(), ['respuestas', 'version']);
+  assert.equal(informe.version, 2);
+  assert.equal(informe.respuestas.filter(respuesta => respuesta.origen === 'simulacion').length, 34);
+  const enviosFormulario = informe.respuestas.filter(respuesta => respuesta.origen === 'formulario');
+  assert.equal(enviosFormulario.length, 1);
+  assert.equal(enviosFormulario[0].puntos.length, 8);
+  assert.equal(enviosFormulario[0].semestre, instrumento.semesters[0]);
+  assert.equal(analizar(informe.respuestas).total.n, 35);
   assert.ok(!JSON.stringify(informe).includes(env.JSONBIN_MASTER_KEY));
 });
 

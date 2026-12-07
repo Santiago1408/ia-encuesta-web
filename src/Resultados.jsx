@@ -72,6 +72,7 @@ function Registros({ filas }) {
       <summary>
         <time dateTime={respuesta.marcaTemporal}>{formatoFecha.format(new Date(respuesta.marcaTemporal))}</time>
         <span>{respuesta.carrera} · {respuesta.semestre}</span>
+        <span className="suave">{respuesta.origen === 'simulacion' ? 'Simulado' : 'Formulario'}</span>
         <strong>{total ?? '—'} / 8</strong>
       </summary>
       <dl>{[
@@ -82,26 +83,21 @@ function Registros({ filas }) {
   </section>;
 }
 
-export function Resultados({ datos }) {
-  const [fuente, seleccionarFuente] = useState('respuestasFormulario');
+export function Resultados({ respuestas }) {
   const [carrera, seleccionar] = useState('');
-  const disponibles = datos[fuente];
-  const muestra = carrera ? disponibles.filter(r => r.carrera === carrera) : disponibles;
+  const muestra = carrera ? respuestas.filter(r => r.carrera === carrera) : respuestas;
   const reporte = analizar(muestra);
   const { total } = reporte;
+  const simuladas = contar(muestra, respuesta => respuesta.origen === 'simulacion');
   const grupos = [...reporte.grupos, { nombre: 'Total', ...total }];
   return <>
     <div className="filtros">
-      <label>Origen <select value={fuente} onChange={e => seleccionarFuente(e.target.value)}>
-        <option value="respuestasFormulario">Envíos reales</option>
-        <option value="respuestasSimuladas">Datos simulados · Escenario A</option>
-      </select></label>
       <label>Carrera <select value={carrera} onChange={e => seleccionar(e.target.value)}>
         <option value="">Todas las carreras</option>
         {i.careers.map(nombre => <option key={nombre}>{nombre}</option>)}
       </select></label>
       <span className="suave" aria-live="polite">
-        {total.n} de {disponibles.length} {fuente === 'respuestasSimuladas' ? 'registros simulados' : 'envíos reales'}
+        {total.n} de {respuestas.length} registros · {total.n - simuladas} del formulario y {simuladas} simulados
       </span>
     </div>
     {muestra.length ? <>

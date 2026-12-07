@@ -25,7 +25,7 @@ function PanelResultados() {
       const respuesta = await fetch('/api/resultados', { cache: 'no-store' });
       const nuevo = await respuesta.json();
       if (!respuesta.ok) throw new Error(nuevo.error || 'No se pudieron cargar los resultados.');
-      if (nuevo.version !== 1 || !Array.isArray(nuevo.respuestasFormulario) || !Array.isArray(nuevo.respuestasSimuladas)) {
+      if (nuevo.version !== 2 || !Array.isArray(nuevo.respuestas)) {
         throw new Error('El informe recibido no es válido.');
       }
       cargarDatos(nuevo);
@@ -38,14 +38,27 @@ function PanelResultados() {
 
   useEffect(() => { actualizar(); }, []);
 
+  function descargar() {
+    const archivo = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(archivo);
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = 'respuestas.json';
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   return <>
     <div className="archivo panel">
-      <div><strong>Resultados</strong><p className="suave">Selecciona el origen de los datos para ver su análisis.</p></div>
-      <button type="button" onClick={actualizar} disabled={cargando}>Actualizar</button>
+      <div><strong>Resultados combinados</strong><p className="suave">Los indicadores incluyen envíos del formulario y registros simulados.</p></div>
+      <div className="archivo-acciones">
+        <button type="button" className="secundario" onClick={descargar} disabled={!datos || cargando}>Descargar JSON</button>
+        <button type="button" onClick={actualizar} disabled={cargando}>Actualizar</button>
+      </div>
     </div>
     {error && <p className="error" role="alert">{error}</p>}
     {cargando && !datos && <p role="status">Cargando respuestas...</p>}
-    {datos && <Resultados datos={datos} />}
+    {datos && <Resultados respuestas={datos.respuestas} />}
   </>;
 }
 
