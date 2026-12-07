@@ -25,7 +25,9 @@ function PanelResultados() {
       const respuesta = await fetch('/api/resultados', { cache: 'no-store' });
       const nuevo = await respuesta.json();
       if (!respuesta.ok) throw new Error(nuevo.error || 'No se pudieron cargar los resultados.');
-      if (nuevo.version !== 1 || !Array.isArray(nuevo.respuestasFormulario)) throw new Error('El informe recibido no es válido.');
+      if (nuevo.version !== 1 || !Array.isArray(nuevo.respuestasFormulario) || !Array.isArray(nuevo.respuestasSimuladas)) {
+        throw new Error('El informe recibido no es válido.');
+      }
       cargarDatos(nuevo);
     } catch (problema) {
       mostrarError(problema.message);
@@ -38,7 +40,7 @@ function PanelResultados() {
 
   return <>
     <div className="archivo panel">
-      <div><strong>Respuestas recibidas</strong><p className="suave">Consulta los resultados guardados en JSONBin.</p></div>
+      <div><strong>Resultados</strong><p className="suave">Selecciona el origen de los datos para ver su análisis.</p></div>
       <button type="button" onClick={actualizar} disabled={cargando}>Actualizar</button>
     </div>
     {error && <p className="error" role="alert">{error}</p>}

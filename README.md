@@ -1,6 +1,6 @@
 # Encuesta sobre IA y razonamiento · UMSS
 
-La encuesta está en `/encuesta`. Los resultados reales se muestran en `/resultados`, ruta que no aparece en el menú. JSONBin guarda cada envío en un bin privado. El Worker de Cloudflare lee la colección y calcula los puntajes cuando se abre o actualiza la página de resultados. Los 34 casos simulados permanecen en `datos/respuestas-simuladas.json` solo para consulta local y no se mezclan con los resultados reales.
+La encuesta está en `/encuesta`. El panel `/resultados` abre con los envíos reales y el selector **Origen** permite consultar los 34 casos simulados del escenario A. El Worker sirve ambos conjuntos en campos distintos del JSON. El formulario guarda cada envío en un bin privado de JSONBin y el Worker calcula sus puntajes al abrir o actualizar el panel.
 
 ## Configuración en Cloudflare
 

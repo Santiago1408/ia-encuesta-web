@@ -24,6 +24,7 @@ test('el Worker consulta JSONBin y calcula los puntajes sin enviar la clave al i
   };
   const informe = await cargarResultados(env, solicitar);
   assert.equal(llamadas.length, 2);
+  assert.equal(informe.respuestasSimuladas.length, 34);
   assert.equal(informe.respuestasFormulario.length, 1);
   assert.equal(informe.respuestasFormulario[0].puntos.length, 8);
   assert.equal(informe.respuestasFormulario[0].semestre, instrumento.semesters[0]);
