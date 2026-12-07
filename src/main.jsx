@@ -49,13 +49,6 @@ function PanelResultados() {
   }
 
   return <>
-    <div className="archivo panel">
-      <div><strong>Resultados combinados</strong><p className="suave">Los indicadores incluyen envíos del formulario y registros simulados.</p></div>
-      <div className="archivo-acciones">
-        <button type="button" className="secundario" onClick={descargar} disabled={!datos || cargando}>Descargar JSON</button>
-        <button type="button" onClick={actualizar} disabled={cargando}>Actualizar</button>
-      </div>
-    </div>
     {error && <p className="error" role="alert">{error}</p>}
     {cargando && !datos && <p role="status">Cargando respuestas...</p>}
     {datos && <Resultados respuestas={datos.respuestas} />}

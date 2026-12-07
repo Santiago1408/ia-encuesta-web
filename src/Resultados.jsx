@@ -72,7 +72,6 @@ function Registros({ filas }) {
       <summary>
         <time dateTime={respuesta.marcaTemporal}>{formatoFecha.format(new Date(respuesta.marcaTemporal))}</time>
         <span>{respuesta.carrera} · {respuesta.semestre}</span>
-        <span className="suave">{respuesta.origen === 'simulacion' ? 'Simulado' : 'Formulario'}</span>
         <strong>{total ?? '—'} / 8</strong>
       </summary>
       <dl>{[
@@ -96,9 +95,6 @@ export function Resultados({ respuestas }) {
         <option value="">Todas las carreras</option>
         {i.careers.map(nombre => <option key={nombre}>{nombre}</option>)}
       </select></label>
-      <span className="suave" aria-live="polite">
-        {total.n} de {respuestas.length} registros · {total.n - simuladas} del formulario y {simuladas} simulados
-      </span>
     </div>
     {muestra.length ? <>
       <div className="indicadores">{[
