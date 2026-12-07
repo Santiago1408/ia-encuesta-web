@@ -95,7 +95,7 @@ export function Encuesta({ guardando, guardar }) {
         <h2 ref={titulo} tabIndex={-1}>{ejercicio?.title ?? (paso === 0 ? 'Consentimiento y requisitos' : 'Sobre tus tareas de programación')}</h2>
         {paso === 0 && <>
           <p>Estudio académico de Josué Santiago García Gámez, estudiante de Ingeniería de Sistemas de la UMSS.</p>
-          <p>Dirigido a estudiantes de 18 años o más, de primero a tercer semestre de Ingeniería de Sistemas o Ingeniería Informática de la UMSS, que ya hayan practicado ciclos y condiciones.</p>
+          <p>Dirigido a estudiantes de 18 años o más, de primero a décimo semestre de Ingeniería de Sistemas o Ingeniería Informática de la UMSS, que ya hayan practicado ciclos y condiciones.</p>
           <p>La participación es voluntaria y no afecta tus calificaciones. Puedes cerrar el formulario antes de enviarlo. No se piden nombres, correos ni códigos universitarios. Los resultados del estudio se presentan de manera agrupada.</p>
           <div className="aviso"><strong>Para los ejercicios</strong><p>Resuelve ambos ejercicios por tu cuenta, sin IA, buscadores ni ayuda de otras personas. Puedes usar papel para tomar apuntes. Responde una sola vez. Si tienes dudas, contacta al responsable por el canal de la invitación.</p></div>
           <label className="opcion"><input type="checkbox" required checked={Boolean(respuestas.consentimiento)} onChange={e => elegir('consentimiento', e.target.checked)} />

@@ -7,7 +7,14 @@ export const instrumento = {
   "semesters": [
     "Primero",
     "Segundo",
-    "Tercero"
+    "Tercero",
+    "Cuarto",
+    "Quinto",
+    "Sexto",
+    "Séptimo",
+    "Octavo",
+    "Noveno",
+    "Décimo"
   ],
   "experience": [
     "Sí",
