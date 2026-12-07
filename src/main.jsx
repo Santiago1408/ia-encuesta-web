@@ -15,34 +15,35 @@ if (location.pathname === '/') history.replaceState(null, '', '/encuesta');
 
 function PanelResultados() {
   const [datos, cargarDatos] = useState(null);
-  const [fuente, cambiarFuente] = useState('respuestasSimuladas');
+  const [cargando, cambiarCargando] = useState(true);
   const [error, mostrarError] = useState('');
 
-  async function importar(evento) {
-    const archivo = evento.target.files?.[0];
-    evento.target.value = '';
-    if (!archivo) return;
+  async function actualizar() {
+    cambiarCargando(true);
     mostrarError('');
     try {
-      const nuevo = JSON.parse(await archivo.text());
-      const listas = [nuevo?.respuestasSimuladas, nuevo?.respuestasFormulario];
-      if (nuevo?.version !== 1 || !listas.every(lista => Array.isArray(lista) && lista.every(fila =>
-        fila && Number.isFinite(Date.parse(fila.marcaTemporal)) && Array.isArray(fila.puntos) && fila.puntos.length === 8
-      ))) throw new Error('El archivo debe ser un informe exportado de esta encuesta.');
+      const respuesta = await fetch('/api/resultados', { cache: 'no-store' });
+      const nuevo = await respuesta.json();
+      if (!respuesta.ok) throw new Error(nuevo.error || 'No se pudieron cargar los resultados.');
+      if (nuevo.version !== 1 || !Array.isArray(nuevo.respuestasFormulario)) throw new Error('El informe recibido no es válido.');
       cargarDatos(nuevo);
-      cambiarFuente(nuevo.respuestasFormulario.length ? 'respuestasFormulario' : 'respuestasSimuladas');
     } catch (problema) {
-      mostrarError(problema instanceof SyntaxError ? 'El archivo no es un JSON válido.' : problema.message);
+      mostrarError(problema.message);
+    } finally {
+      cambiarCargando(false);
     }
   }
 
+  useEffect(() => { actualizar(); }, []);
+
   return <>
     <div className="archivo panel">
-      <div><strong>Informe de la encuesta</strong><p className="suave">Abre el archivo exportado de JSONBin o el informe de ejemplo incluido en el proyecto.</p></div>
-      <label className="archivo-selector">Abrir informe <input type="file" accept=".json,application/json" onChange={importar} /></label>
+      <div><strong>Respuestas recibidas</strong><p className="suave">Consulta los resultados guardados en JSONBin.</p></div>
+      <button type="button" onClick={actualizar} disabled={cargando}>Actualizar</button>
     </div>
     {error && <p className="error" role="alert">{error}</p>}
-    {datos && <Resultados datos={datos} fuente={fuente} cambiarFuente={cambiarFuente} />}
+    {cargando && !datos && <p role="status">Cargando respuestas...</p>}
+    {datos && <Resultados datos={datos} />}
   </>;
 }
 
@@ -79,7 +80,6 @@ function App() {
       <strong>Estudio sobre IA · UMSS</strong>
       <nav aria-label="Navegación principal">
         <a href="/encuesta" aria-current={!esResultados ? 'page' : undefined} onClick={e => seguirEnlace(e, '/encuesta')}>Encuesta</a>
-        <a href="/resultados" aria-current={esResultados ? 'page' : undefined} onClick={e => seguirEnlace(e, '/resultados')}>Resultados</a>
       </nav>
     </div></header>
     <main id="contenido" className="interior principal">

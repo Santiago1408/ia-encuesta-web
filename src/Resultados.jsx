@@ -82,19 +82,15 @@ function Registros({ filas }) {
   </section>;
 }
 
-export function Resultados({ datos, fuente, cambiarFuente }) {
+export function Resultados({ datos }) {
   const [carrera, seleccionar] = useState('');
-  const disponibles = datos[fuente];
+  const disponibles = datos.respuestasFormulario;
   const muestra = carrera ? disponibles.filter(r => r.carrera === carrera) : disponibles;
   const reporte = analizar(muestra);
   const { total } = reporte;
   const grupos = [...reporte.grupos, { nombre: 'Total', ...total }];
   return <>
     <div className="filtros">
-      <label>Registros <select value={fuente} onChange={e => cambiarFuente(e.target.value)}>
-        <option value="respuestasSimuladas">Escenario A · Datos simulados</option>
-        <option value="respuestasFormulario">Envíos del formulario</option>
-      </select></label>
       <label>Carrera <select value={carrera} onChange={e => seleccionar(e.target.value)}>
         <option value="">Todas las carreras</option>
         {i.careers.map(nombre => <option key={nombre}>{nombre}</option>)}
@@ -118,6 +114,6 @@ export function Resultados({ datos, fuente, cambiarFuente }) {
         </div>
       </section>
       <Registros filas={reporte.filas} />
-    </> : <div className="panel bloque"><h2>Aún no hay respuestas para esta selección</h2><p>Elige otra carrera o revisa los registros simulados.</p></div>}
+    </> : <div className="panel bloque"><h2>Aún no hay respuestas para esta selección</h2><p>Elige otra carrera o espera a que se reciban respuestas.</p></div>}
   </>;
 }
