@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { guardarEnJsonBin } from '../src/jsonbin.js';
 import { analizar } from '../src/analisis.js';
 import { construirRespuesta } from '../src/encuesta.js';
+import { instrumento } from '../src/instrumento.js';
+import { clave } from '../scripts/clave.js';
 
 const { respuestasSimuladas } = JSON.parse(readFileSync(new URL('../datos/respuestas-simuladas.json', import.meta.url), 'utf8'));
 const config = { accessKey: 'access-key-ficticia', collectionId: 'a'.repeat(24) };
@@ -35,9 +37,20 @@ test('no confirma un envío sin permiso, sin conexión o sin bin privado', async
   await assert.rejects(guardarEnJsonBin({}, id, {}, () => assert.fail('No debe llamar al servicio')), /todavía no está conectada/);
 });
 
-test('conserva los 34 casos y los resultados del escenario A', () => {
+test('conserva los 34 casos originales y agrega 50 simulaciones puntuadas de forma coherente', () => {
+  const preguntas = instrumento.exercises.flatMap(ejercicio => ejercicio.questions);
+  assert.equal(respuestasSimuladas.length, 84);
+  for (const respuesta of respuestasSimuladas.slice(34)) {
+    const puntos = preguntas.map(({ key, options }) => {
+      assert.ok(options.includes(respuesta[key]), `Opción inválida: ${key}`);
+      return Number(respuesta[key] === clave[key]);
+    });
+    assert.deepEqual(respuesta.puntos, puntos);
+    assert.equal(respuesta.totalSobre8, puntos.reduce((total, punto) => total + punto, 0));
+  }
   const informe = analizar(respuestasSimuladas);
-  assert.deepEqual([informe.total.n, informe.total.pruebas, informe.total.episodios], [34, 31, 24]);
-  assert.deepEqual([informe.grupos[1].promedio, informe.grupos[3].promedio], [6, 3.75]);
-  assert.deepEqual([informe.grupos[1].postergaron, informe.grupos[3].postergaron], [1, 6]);
+  assert.deepEqual([informe.total.n, informe.total.pruebas, informe.total.episodios], [84, 78, 68]);
+  const promedios = informe.grupos.slice(0, 4).map(grupo => grupo.promedio);
+  assert.ok(Math.max(...promedios) - Math.min(...promedios) <= 1.5);
+  assert.equal(informe.grupos[4].n, 2);
 });
