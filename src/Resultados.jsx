@@ -27,9 +27,9 @@ function Tabla({ titulo, columnas, filas }) {
 function Puntajes({ reporte, grupos }) {
   return <section className="panel bloque">
     <h2>Detalle de puntajes según la solicitud previa</h2>
-    <p className="suave">El promedio incluye pruebas completas en las que se declaró haber trabajado sin ayuda.</p>
+    <p className="suave">El promedio incluye pruebas completas en las que se declaró haber trabajado sin ayuda. Todos los puntajes son sobre 8 puntos.</p>
     <Tabla titulo="Puntajes y habilidades por grupo"
-      columnas={['Grupo', 'Casos', 'Pruebas sin ayuda', 'Promedio / 8', 'Puntajes de 8', ...i.abilities]}
+      columnas={['Grupo', 'Casos', 'Pruebas sin ayuda', 'Promedio', 'Máximo puntaje', ...i.abilities]}
       filas={grupos.map(g => [g.nombre, g.n, g.pruebas, decimal(g.promedio), g.perfectas, ...g.habilidades.map(n => porcentaje(n, 2 * g.pruebas))])} />
     <p className="suave">{reporte.incompletas} ejercicios incompletos · {reporte.sinConfirmacion} pruebas completas sin confirmación de trabajo sin ayuda.</p>
   </section>;

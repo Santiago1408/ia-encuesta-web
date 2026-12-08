@@ -52,7 +52,7 @@ export function DistribucionGrupos({ grupos }) {
 export function PreguntasGrafica({ preguntas, pruebas }) {
   return <section className="panel bloque">
     <h2>Respuestas por pregunta</h2>
-    <p>Cada fila es una pregunta de la prueba: A1–A4 son del primer ejercicio y B1–B4, del segundo. La barra separa respuestas correctas, otras respuestas incorrectas y «No sé». A la derecha se indica cuántas fueron correctas. Se cuentan {pruebas} pruebas completas declaradas sin ayuda.</p>
+    <p>Cada fila es una pregunta de la prueba: A1–A4 son del primer ejercicio y B1–B4, del segundo. La barra separa respuestas correctas, otras respuestas incorrectas y "No sé". A la derecha se indica cuántas fueron correctas. Se cuentan {pruebas} pruebas completas declaradas sin ayuda.</p>
     <Leyenda elementos={categorias} />
     {pruebas ? <div className="filas-grafica">{preguntas.map(p => <div className="fila-grafica fila-pregunta" key={p.key}>
       <strong>{p.key}</strong><div className="barra-apilada" role="img" aria-label={`${p.key}: ${categorias.map(c => `${c.nombre}: ${p[c.clave]} (${porcentaje(p[c.clave], pruebas)})`).join('; ')}`}>
