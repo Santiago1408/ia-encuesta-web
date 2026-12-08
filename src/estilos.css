@@ -91,9 +91,24 @@ pre { overflow: auto; margin: 0; padding: 12px 14px; font-size: .91rem; }
 .cifras-grafica { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 3px; font-variant-numeric: tabular-nums; }
 .fila-pregunta { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 12rem; gap: 10px; align-items: center; font-variant-numeric: tabular-nums; }
 .fila-pregunta > span { font-size: .86rem; text-align: right; }
-.mapa table { min-width: 850px; }
+.mapa { border: 2px solid #586b60; }
+.mapa table { min-width: 900px; }
+.mapa th, .mapa td { border: 2px solid #586b60; padding: 12px 10px; }
+.mapa thead th { background: #d2e2d7; color: #172e27; vertical-align: bottom; }
+.mapa tbody th { background: #eaf2ec; }
 .mapa td { text-align: center; min-width: 140px; font-variant-numeric: tabular-nums; }
-.mapa small { font-size: .78rem; font-weight: 400; }
+.mapa td strong { font-size: 1.12rem; }
+.mapa small { font-size: .8rem; font-weight: 500; color: #263f31; }
+.mapa .nivel-0, .mapa .sin-datos { background: #fff; }
+.mapa .nivel-1 { background: #e2eee6; }
+.mapa .nivel-2 { background: #bcd7c5; }
+.mapa .nivel-3 { background: #81b397; }
+@media print {
+  .mapa, .mapa * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .mapa { overflow: visible; }
+  .mapa table { min-width: 0; table-layout: fixed; }
+  .mapa th, .mapa td { border-color: #334a3e; }
+}
 .tabla { margin: 10px 0; border: 1px solid var(--borde); border-radius: 8px; overflow: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--borde); text-align: left; vertical-align: top; }

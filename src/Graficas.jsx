@@ -21,7 +21,7 @@ export function Histograma({ total }) {
   const maximo = Math.max(1, ...total.distribucion);
   return <section className="panel bloque">
     <h2>Distribución de puntajes</h2>
-    <p className="suave">{total.pruebas} pruebas completas declaradas sin ayuda · promedio {total.promedio === null ? '—' : total.promedio.toFixed(2).replace('.', ',')} / 8. Cada barra indica cuántas pruebas obtuvieron ese puntaje.</p>
+    <p>¿Cuántas personas obtuvieron cada puntaje? El número de abajo es el puntaje (de 0 a 8) y el de arriba indica cuántas pruebas lo obtuvieron. Solo se cuentan pruebas completas declaradas sin ayuda: {total.pruebas}. Promedio: {total.promedio === null ? '—' : total.promedio.toFixed(2).replace('.', ',')} / 8.</p>
     {total.pruebas ? <div className="histograma" role="img" aria-label={'Puntajes sobre 8: ' + total.distribucion.map((n, puntos) => `${puntos} puntos, ${n} pruebas`).join('; ')}>
       {total.distribucion.map((n, puntos) => <div className="columna-puntaje" key={puntos} aria-hidden="true">
         <span>{n}</span><div className="columna-pista"><div style={{ height: `${100 * n / maximo}%` }} /></div><strong>{puntos}</strong>
@@ -33,7 +33,7 @@ export function Histograma({ total }) {
 export function DistribucionGrupos({ grupos }) {
   return <section className="panel bloque">
     <h2>Distribución de puntajes por hábito de solicitud</h2>
-    <p className="suave">Porcentaje de pruebas completas declaradas sin ayuda dentro de cada grupo. Los rangos agrupan puntajes sobre 8; las cantidades se muestran debajo de cada barra.</p>
+    <p>Cada fila reúne a quienes declararon el mismo hábito al pedir soluciones a la IA. La barra muestra qué parte de ese grupo sacó de 0 a 3, de 4 a 5 o de 6 a 8 puntos. Debajo aparecen las cantidades y porcentajes. Solo se cuentan pruebas completas declaradas sin ayuda; compara grupos teniendo en cuenta cuántas pruebas hay en cada uno.</p>
     <Leyenda elementos={rangos} />
     <div className="filas-grafica">{grupos.map(grupo => {
       const segmentos = rangos.map(({ nombre, desde, hasta, clase }) => ({
@@ -52,7 +52,7 @@ export function DistribucionGrupos({ grupos }) {
 export function PreguntasGrafica({ preguntas, pruebas }) {
   return <section className="panel bloque">
     <h2>Respuestas por pregunta</h2>
-    <p className="suave">Solo pruebas completas declaradas sin ayuda (n = {pruebas}). «No sé» se distingue de otras respuestas incorrectas. A1–A4 corresponden al ejercicio A; B1–B4, al B.</p>
+    <p>Cada fila es una pregunta de la prueba: A1–A4 son del primer ejercicio y B1–B4, del segundo. La barra separa respuestas correctas, otras respuestas incorrectas y «No sé». A la derecha se indica cuántas fueron correctas. Se cuentan {pruebas} pruebas completas declaradas sin ayuda.</p>
     <Leyenda elementos={categorias} />
     {pruebas ? <div className="filas-grafica">{preguntas.map(p => <div className="fila-grafica fila-pregunta" key={p.key}>
       <strong>{p.key}</strong><div className="barra-apilada" role="img" aria-label={`${p.key}: ${categorias.map(c => `${c.nombre}: ${p[c.clave]} (${porcentaje(p[c.clave], pruebas)})`).join('; ')}`}>
@@ -65,14 +65,16 @@ export function PreguntasGrafica({ preguntas, pruebas }) {
 export function MapaHabilidades({ grupos }) {
   return <section className="panel bloque">
     <h2>Habilidades por hábito de solicitud</h2>
-    <p className="suave">Porcentaje de aciertos en las dos preguntas de cada habilidad (una del ejercicio A y otra del B). El denominador de cada columna es 2 × sus pruebas sin ayuda; «—» indica que no hay pruebas elegibles. Desliza la tabla horizontalmente en pantallas pequeñas.</p>
+    <p>Esta tabla muestra en qué tipos de preguntas acertó más cada grupo. Las filas son las habilidades evaluadas; las columnas agrupan a estudiantes según la frecuencia con que pidieron una solución completa a la IA antes de intentar una tarea. Solo se cuentan pruebas completas declaradas sin ayuda.</p>
+    <p><strong>Cómo leer una celda:</strong> el porcentaje indica cuántas respuestas fueron correctas. La cifra de abajo muestra «aciertos / respuestas posibles». Cada estudiante respondió <strong>dos preguntas por habilidad</strong> (una del ejercicio A y otra del B): si un grupo tiene 10 pruebas, hay 20 respuestas posibles por habilidad. Un tono más oscuro indica un porcentaje mayor; el número permite leer la tabla también sin color. «—» significa que ese grupo no tiene pruebas elegibles.</p>
     <div className="tabla mapa" tabIndex={0} role="region" aria-label="Mapa de aciertos por habilidad y hábito de solicitud">
       <table><thead><tr><th scope="col">Habilidad</th>{grupos.map(g => <th scope="col" key={g.nombre}>{g.nombre}<br /><small>{g.pruebas} pruebas</small></th>)}</tr></thead>
         <tbody>{instrumento.abilities.map((habilidad, indice) => <tr key={habilidad}><th scope="row">{habilidad}</th>{grupos.map(g => {
           const d = 2 * g.pruebas;
           const n = g.habilidades[indice];
-          return <td key={g.nombre} style={d ? { backgroundColor: `rgba(33, 102, 77, ${0.08 + 0.45 * n / d})` } : undefined}>
-            <strong>{porcentaje(n, d)}</strong><br /><small>{d ? `${n}/${d} aciertos` : 'Sin datos'}</small>
+          const nivel = d ? Math.min(3, Math.floor(4 * n / d)) : null;
+          return <td key={g.nombre} className={nivel === null ? 'sin-datos' : `nivel-${nivel}`}>
+            <strong>{porcentaje(n, d)}</strong><br /><small>{d ? `${n} / ${d} aciertos` : 'Sin datos'}</small>
           </td>;
         })}</tr>)}</tbody></table>
     </div>
