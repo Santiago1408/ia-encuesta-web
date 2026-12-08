@@ -33,6 +33,7 @@ export function analizar(respuestas) {
       n: base.length, pruebas: incluidas.length,
       promedio: incluidas.length ? sumar(incluidas.map(fila => fila.total)) / incluidas.length : null,
       perfectas: contar(incluidas, fila => fila.total === 8),
+      distribucion: Array.from({ length: 9 }, (_, puntos) => contar(incluidas, fila => fila.total === puntos)),
       habilidades: instrumento.abilities.map((_, i) => sumar(incluidas.map(({ puntos }) => puntos[i] + puntos[i + 4]))),
       episodios: episodios.length, sinEpisodio,
       sinDato: base.length - episodios.length - sinEpisodio,
@@ -49,6 +50,7 @@ export function analizar(respuestas) {
       key,
       aciertos: contar(filas, fila => fila.incluida && fila.puntos[i] === 1),
       noSe: contar(filas, fila => fila.incluida && fila.respuesta[key] === 'No sé'),
+      incorrectas: contar(filas, fila => fila.incluida && fila.puntos[i] === 0 && fila.respuesta[key] !== 'No sé'),
     })),
   };
 }

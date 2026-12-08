@@ -37,6 +37,26 @@ test('no confirma un envío sin permiso, sin conexión o sin bin privado', async
   await assert.rejects(guardarEnJsonBin({}, id, {}, () => assert.fail('No debe llamar al servicio')), /todavía no está conectada/);
 });
 
+test('las gráficas mantienen denominadores y categorías al filtrar', () => {
+  const casos = respuestasSimuladas.filter(r => r.carrera === 'Ingeniería de Sistemas');
+  const informe = analizar(casos);
+  assert.equal(informe.total.distribucion.reduce((a, b) => a + b, 0), informe.total.pruebas);
+  for (const grupo of informe.grupos) {
+    assert.equal(grupo.distribucion.length, 9);
+    assert.equal(grupo.distribucion.reduce((a, b) => a + b, 0), grupo.pruebas);
+    for (let habilidad = 0; habilidad < 4; habilidad++) {
+      assert.ok(grupo.habilidades[habilidad] <= 2 * grupo.pruebas);
+    }
+  }
+  for (const pregunta of informe.preguntas) {
+    assert.equal(pregunta.aciertos + pregunta.incorrectas + pregunta.noSe, informe.total.pruebas);
+  }
+  const sinPruebas = analizar([{ ...casos[0], ayudaDeclarada: instrumento.help[1] }]);
+  assert.equal(sinPruebas.total.pruebas, 0);
+  assert.equal(sinPruebas.total.promedio, null);
+  assert.deepEqual(sinPruebas.total.distribucion, Array(9).fill(0));
+});
+
 test('conserva los 34 casos originales y agrega 50 simulaciones puntuadas de forma coherente', () => {
   const preguntas = instrumento.exercises.flatMap(ejercicio => ejercicio.questions);
   assert.equal(respuestasSimuladas.length, 84);

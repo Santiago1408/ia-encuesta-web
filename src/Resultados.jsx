@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { analizar, contar } from './analisis.js';
 import { habitos, preguntas } from './encuesta.js';
 import { instrumento as i } from './instrumento.js';
+import { Histograma, DistribucionGrupos, PreguntasGrafica, MapaHabilidades } from './Graficas.jsx';
 
 const formatoDecimal = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const formatoPorcentaje = new Intl.NumberFormat('es-ES', { style: 'percent', maximumFractionDigits: 1 });
@@ -25,12 +26,8 @@ function Tabla({ titulo, columnas, filas }) {
 
 function Puntajes({ reporte, grupos }) {
   return <section className="panel bloque">
-    <h2>Puntaje según la solicitud previa de soluciones</h2>
+    <h2>Detalle de puntajes según la solicitud previa</h2>
     <p className="suave">El promedio incluye pruebas completas en las que se declaró haber trabajado sin ayuda.</p>
-    <div className="barras">{reporte.grupos.map((grupo, indice) => <div className="barra" key={grupo.nombre}>
-      <div className="barra-titulo"><strong>{grupo.nombre}</strong><span>{grupo.pruebas} pruebas · {decimal(grupo.promedio)} / 8</span></div>
-      <div className="pista" aria-hidden="true"><div className={indice === 3 ? 'destacada' : ''} style={{ width: `${(grupo.promedio ?? 0) * 12.5}%` }} /></div>
-    </div>)}</div>
     <Tabla titulo="Puntajes y habilidades por grupo"
       columnas={['Grupo', 'Casos', 'Pruebas sin ayuda', 'Promedio / 8', 'Puntajes de 8', ...i.abilities]}
       filas={grupos.map(g => [g.nombre, g.n, g.pruebas, decimal(g.promedio), g.perfectas, ...g.habilidades.map(n => porcentaje(n, 2 * g.pruebas))])} />
@@ -101,10 +98,14 @@ export function Resultados({ respuestas }) {
         ['Respuestas', total.n], ['Pruebas sin ayuda', total.pruebas],
         ['Promedio sobre 8', decimal(total.promedio)], ['Episodios válidos sin IA', total.episodios],
       ].map(([nombre, valor]) => <div key={nombre} className="panel indicador"><span>{nombre}</span><strong>{valor}</strong></div>)}</div>
+      <Histograma total={total} />
+      <DistribucionGrupos grupos={reporte.grupos} />
       <Puntajes reporte={reporte} grupos={grupos} />
+      <PreguntasGrafica preguntas={reporte.preguntas} pruebas={total.pruebas} />
+      <MapaHabilidades grupos={reporte.grupos} />
       <Episodios grupos={grupos} muestra={muestra} />
       <section className="panel bloque">
-        <h2>Aciertos por pregunta y habilidad</h2>
+        <h2>Detalle de aciertos por pregunta y habilidad</h2>
         <div className="subtablas">
           <Tabla titulo="Aciertos por pregunta" columnas={['Pregunta', 'Aciertos', '«No sé»', '% de aciertos']}
             filas={reporte.preguntas.map(p => [p.key, p.aciertos, p.noSe, porcentaje(p.aciertos, total.pruebas)])} />
